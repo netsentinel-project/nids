@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "variant": "p1",
+  "feature_order": ["f_a", "f_b", "f_c"],
+  "log1p_features": ["f_b"],
+  "mean": [10.0, 1.0, 0.0],
+  "scale": [2.0, 0.5, 4.0]
+}

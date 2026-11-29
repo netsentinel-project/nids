@@ -1,0 +1,15 @@
+{
+  "rule": "strip; lowercase; replace every run of non-alphanumeric characters with '_'; strip leading/trailing '_'",
+  "cases": [
+    [" Flow Duration", "flow_duration"],
+    ["Total Fwd Packets", "total_fwd_packets"],
+    ["Flow Bytes/s", "flow_bytes_s"],
+    ["Fwd Packets/s", "fwd_packets_s"],
+    ["Fwd Header Length.1", "fwd_header_length_1"],
+    ["Init_Win_bytes_forward", "init_win_bytes_forward"],
+    ["min_seg_size_forward", "min_seg_size_forward"],
+    ["Down/Up Ratio", "down_up_ratio"],
+    [" Destination Port", "destination_port"],
+    ["Label", "label"]
+  ]
+}

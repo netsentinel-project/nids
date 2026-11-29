@@ -1,0 +1,35 @@
+# --- data & artifacts (never commit) ---
+data/*
+!data/README.md
+src/artifacts/
+dist/
+
+# --- model files: only api/models/manifest.json is committed ---
+api/models/*
+!api/models/manifest.json
+*.joblib
+*.skops
+*.onnx
+*.npz
+
+# --- python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# --- node ---
+node_modules/
+frontend/dist/
+
+# --- env & misc ---
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.zip

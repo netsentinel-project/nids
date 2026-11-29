@@ -1,0 +1,13 @@
+# Normalise line endings (important for Windows teammates)
+* text=auto
+*.sh text eol=lf
+
+# Strip notebook outputs on commit for exploration notebooks.
+# notebooks/diagnostics/ is NOT listed on purpose: those keep their outputs.
+# One-time setup per clone (see README):
+#   git config filter.nbstripout.clean "nbstripout"
+#   git config filter.nbstripout.smudge "cat"
+notebooks/iforest/*.ipynb filter=nbstripout
+notebooks/lof/*.ipynb filter=nbstripout
+notebooks/maha/*.ipynb filter=nbstripout
+notebooks/kaggle/*.ipynb filter=nbstripout
