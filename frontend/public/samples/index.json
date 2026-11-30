@@ -1,0 +1,9 @@
+[
+  {
+    "id": "demo",
+    "title": "Demo sample (placeholder)",
+    "description": "30 synthetic network flow rows (22 BENIGN, 8 DoS Hulk) for testing in demo mode.",
+    "file": "demo.csv",
+    "rows": 30
+  }
+]
