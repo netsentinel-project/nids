@@ -1,9 +1,23 @@
 [
   {
-    "id": "demo",
-    "title": "Demo sample (placeholder)",
-    "description": "30 synthetic network flow rows (22 BENIGN, 8 DoS Hulk) for testing in demo mode.",
-    "file": "demo.csv",
-    "rows": 30
+    "id": "benign",
+    "title": "Normal network traffic",
+    "description": "200 benign flows from the held-out test window.",
+    "file": "sample_benign.csv",
+    "rows": 200
+  },
+  {
+    "id": "mixed",
+    "title": "Mixed traffic (benign + attacks)",
+    "description": "200 benign flows mixed with up to 100 attack flows across families.",
+    "file": "sample_mixed.csv",
+    "rows": 300
+  },
+  {
+    "id": "attempted",
+    "title": "Attempted attacks (stress test)",
+    "description": "Up to 100 attempted attack flows mixed with 100 benign flows.",
+    "file": "sample_attempted.csv",
+    "rows": 200
   }
 ]
