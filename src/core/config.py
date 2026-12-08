@@ -55,7 +55,7 @@ ALGO_NAMES: tuple[str, ...] = ("iforest", "lof", "maha", "dummy")
 
 MODEL_PARAMS: dict[str, dict[str, Any]] = {
     "iforest": {"n_estimators": 200},
-    "lof": {"n_neighbors": 20, "max_train_rows": 100_000},
+    "lof": {"n_neighbors": 10, "metric": "euclidean", "max_train_rows": 100_000},
     "maha": {},
     "dummy": {},
 }
