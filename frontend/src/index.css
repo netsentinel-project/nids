@@ -25,6 +25,10 @@
   --color-anomaly: var(--nids-anomaly);
   --color-benign: var(--nids-benign);
   --color-warning: var(--nids-warning);
+  --color-solid-success-bg: var(--nids-solid-success-bg);
+  --color-solid-success-fg: var(--nids-solid-success-fg);
+  --color-solid-danger-bg: var(--nids-solid-danger-bg);
+  --color-solid-danger-fg: var(--nids-solid-danger-fg);
 }
 
 :root {
@@ -49,6 +53,10 @@
   --nids-benign: #2EE6A6;
   --nids-benign-tint: rgba(46, 230, 166, 0.12);
   --nids-benign-border: rgba(46, 230, 166, 0.38);
+  --nids-solid-success-bg: #1FB981;
+  --nids-solid-success-fg: #041A12;
+  --nids-solid-danger-bg: #E11D48;
+  --nids-solid-danger-fg: #FFFFFF;
   --nids-warning: #FFB020;
   --nids-warning-tint: rgba(255, 176, 32, 0.12);
   --nids-warning-border: rgba(255, 176, 32, 0.4);
@@ -80,6 +88,10 @@
   --nids-benign: #047857;
   --nids-benign-tint: rgba(4, 120, 87, 0.10);
   --nids-benign-border: rgba(4, 120, 87, 0.35);
+  --nids-solid-success-bg: #047857;
+  --nids-solid-success-fg: #FFFFFF;
+  --nids-solid-danger-bg: #BE123C;
+  --nids-solid-danger-fg: #FFFFFF;
   --nids-warning: #B45309;
   --nids-warning-tint: rgba(180, 83, 9, 0.10);
   --nids-warning-border: rgba(180, 83, 9, 0.36);

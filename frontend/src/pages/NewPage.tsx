@@ -71,6 +71,7 @@ export function NewPage() {
   const [samplesStatus, setSamplesStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [selectedSampleId, setSelectedSampleId] = useState<string | null>(null)
   const [sampleLoadError, setSampleLoadError] = useState<string | null>(null)
+  const samplesLoadedRef = useRef(false)
 
   // Analysis execution state
   const [analyzing, setAnalyzing] = useState(false)
@@ -84,9 +85,9 @@ export function NewPage() {
     }
   }, [])
 
-  // Fetch sample index lazily when modal opens (or once if not yet loaded)
+  // Fetch sample index lazily the first time the modal opens
   useEffect(() => {
-    if (!sampleModalOpen || samplesStatus === 'ready' || samplesStatus === 'loading') return
+    if (!sampleModalOpen || samplesLoadedRef.current) return
     const controller = new AbortController()
     setSamplesStatus('loading')
     setSampleLoadError(null)
@@ -111,6 +112,7 @@ export function NewPage() {
             typeof (item as SampleEntry).title === 'string' &&
             typeof (item as SampleEntry).file === 'string',
         )
+        samplesLoadedRef.current = true
         setSamples(valid)
         setSamplesStatus('ready')
         if (valid.length > 0) {
@@ -126,7 +128,7 @@ export function NewPage() {
 
     void loadSamples()
     return () => controller.abort()
-  }, [sampleModalOpen, samplesStatus])
+  }, [sampleModalOpen])
 
   const validateAndStageFile = useCallback(async (file: File) => {
     setValidationError(null)

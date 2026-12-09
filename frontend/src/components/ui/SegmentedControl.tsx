@@ -13,6 +13,7 @@ export interface SegmentedControlProps<T extends string> {
   ariaLabel: string
   compact?: boolean
   fullWidth?: boolean
+  iconOnly?: boolean
   className?: string
 }
 
@@ -23,6 +24,7 @@ export function SegmentedControl<T extends string>({
   ariaLabel,
   compact = false,
   fullWidth = false,
+  iconOnly = false,
   className = '',
 }: SegmentedControlProps<T>) {
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -51,19 +53,25 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={active}
+            aria-label={iconOnly ? opt.label : undefined}
+            title={iconOnly ? opt.label : undefined}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={`focus-ring inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-none border text-xs font-medium whitespace-nowrap transition-colors ${
-              compact ? 'px-2 py-2' : 'px-3.5 py-2'
+              iconOnly ? 'px-2.5 py-2.5' : compact ? 'px-2 py-2' : 'px-3.5 py-2'
             } ${
               active
                 ? 'border-accent bg-[var(--nids-accent-tint)] text-accent'
                 : 'border-transparent text-muted hover:text-text'
             }`}
           >
-            {opt.icon ? <span className="shrink-0 flex items-center" aria-hidden="true">{opt.icon}</span> : null}
-            <span>{opt.label}</span>
+            {opt.icon ? (
+              <span className="shrink-0 flex items-center" aria-hidden="true">
+                {opt.icon}
+              </span>
+            ) : null}
+            {iconOnly ? null : <span>{opt.label}</span>}
           </button>
         )
       })}

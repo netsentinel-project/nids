@@ -18,9 +18,9 @@ import type { ApiStatus, ThemePreference } from '../types'
 import { SegmentedControl, type SegmentedOption } from './ui/SegmentedControl'
 
 const THEME_OPTIONS: Array<SegmentedOption<ThemePreference>> = [
-  { value: 'dark', label: 'Dark', icon: <Moon size={14} weight="regular" /> },
-  { value: 'light', label: 'Light', icon: <Sun size={14} weight="regular" /> },
-  { value: 'system', label: 'System', icon: <Desktop size={14} weight="regular" /> },
+  { value: 'dark', label: 'Dark theme', icon: <Moon size={22} weight="regular" /> },
+  { value: 'light', label: 'Light theme', icon: <Sun size={22} weight="regular" /> },
+  { value: 'system', label: 'System theme', icon: <Desktop size={22} weight="regular" /> },
 ]
 
 const STATUS_META: Record<ApiStatus, { label: string; dotClass: string; textClass: string }> = {
@@ -203,7 +203,7 @@ export function Layout() {
             options={THEME_OPTIONS}
             onChange={setPreference}
             ariaLabel="Color theme"
-            compact
+            iconOnly
             fullWidth
           />
         </div>
@@ -224,16 +224,16 @@ export function Layout() {
       </aside>
 
       {/* Mobile / Tablet Top Bar (< 1024px) */}
-      <header className="glass-strong sticky top-0 z-30 flex min-h-[64px] items-center justify-between gap-4 border-t-0 border-r-0 border-l-0 px-4 sm:px-6 lg:hidden">
+      <header className="glass-strong !border-0 !shadow-none sticky top-0 z-30 flex min-h-[64px] items-center justify-between gap-4 px-4 sm:px-6 lg:hidden">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
-            className="focus-ring flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center border border-border bg-surface text-text hover:border-border-strong"
+            className="focus-ring flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center bg-surface text-text hover:text-accent"
           >
-            <List size={20} weight="regular" />
+            <List size={22} weight="regular" />
           </button>
 
           <Link to="/" className="focus-ring flex items-center gap-2.5 min-w-0">
@@ -254,24 +254,31 @@ export function Layout() {
         </span>
       </header>
 
-      {/* Mobile Glass Drawer */}
-      {drawerOpen ? (
+      {/* Mobile Glass Drawer with Slide-in / Slide-out Transition */}
+      <div
+        className={`fixed inset-0 z-50 lg:hidden transition-[visibility] duration-300 motion-reduce:transition-none ${
+          drawerOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={!drawerOpen}
+        aria-label="Navigation drawer"
+      >
         <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation drawer"
+          aria-hidden="true"
+          onClick={() => setDrawerOpen(false)}
+          className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+            drawerOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+        <aside
+          className={`glass-strong relative z-10 h-full w-[280px] max-w-[85vw] border-t-0 border-b-0 border-l-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            drawerOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
         >
-          <div
-            aria-hidden="true"
-            onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
-          />
-          <aside className="glass-strong relative z-10 h-full w-[280px] max-w-[85vw] border-t-0 border-b-0 border-l-0">
-            {sidebarContent(true)}
-          </aside>
-        </div>
-      ) : null}
+          {sidebarContent(true)}
+        </aside>
+      </div>
 
       {/* Main Content */}
       <div className="relative z-10 lg:pl-[280px]">

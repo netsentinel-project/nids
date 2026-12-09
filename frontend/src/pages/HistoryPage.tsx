@@ -2,6 +2,8 @@ import {
   ArrowRight,
   ClockCounterClockwise,
   Plus,
+  ShieldCheck,
+  ShieldWarning,
   Trash,
   Trophy,
 } from '@phosphor-icons/react'
@@ -117,62 +119,97 @@ export function HistoryPage() {
             const winner =
               run.models.find((m) => m.id === run.winnerModelId) ?? run.models[0]
             const anomalies = winner ? getFlaggedCount(winner, 'fpr_1pct') : 0
+            const ratePct = run.validRows > 0 ? (anomalies / run.validRows) * 100 : 0
+            const hasAnomalies = anomalies > 0
             const confirmingThis = confirmDeleteId === run.id
 
             return (
               <TiltCard key={run.id} className="flex flex-col justify-between">
                 <div className="space-y-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {winner ? (
-                          <Badge
-                            variant="winner"
-                            icon={<Trophy size={12} weight="fill" />}
-                          >
-                            {formatModelName(winner.id, winner.algorithm)}
-                          </Badge>
-                        ) : null}
-                        {run.isStub ? <Badge variant="warning">Demo</Badge> : null}
+                  {/* Prominent Result First */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <Badge
+                        variant={hasAnomalies ? 'anomaly' : 'benign'}
+                        icon={
+                          hasAnomalies ? (
+                            <ShieldWarning size={13} weight="fill" />
+                          ) : (
+                            <ShieldCheck size={13} weight="fill" />
+                          )
+                        }
+                      >
+                        {hasAnomalies ? 'Anomalies detected' : 'Normal traffic'}
+                      </Badge>
+
+                      <span className="tabular-mono text-xs font-semibold text-muted">
+                        {ratePct.toFixed(1)}% rate
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-6">
+                      <div>
+                        <span
+                          className={`block text-4xl font-semibold sm:text-5xl ${
+                            hasAnomalies ? 'text-anomaly' : 'text-benign'
+                          }`}
+                        >
+                          <AnimatedNumber value={anomalies} />
+                        </span>
+                        <span className="mt-1.5 block font-mono text-xs uppercase tracking-wider text-muted">
+                          Anomalies (1% FPR)
+                        </span>
                       </div>
 
-                      <Link
-                        to={`/results/${run.id}`}
-                        className="focus-ring group block"
-                      >
-                        <h2 className="truncate font-heading text-xl font-semibold text-text transition-colors group-hover:text-accent">
-                          {run.sourceName}
-                        </h2>
-                      </Link>
-                      <p className="font-mono text-xs text-muted">
+                      <div>
+                        <span className="block text-4xl font-semibold text-text sm:text-5xl">
+                          <AnimatedNumber value={run.validRows} />
+                        </span>
+                        <span className="mt-1.5 block font-mono text-xs uppercase tracking-wider text-muted">
+                          Flows analyzed
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      aria-hidden="true"
+                      className="h-1.5 w-full border border-border bg-surface-strong overflow-hidden"
+                    >
+                      <div
+                        className={`h-full ${hasAnomalies ? 'bg-anomaly' : 'bg-benign'}`}
+                        style={{
+                          width: `${hasAnomalies ? Math.min(100, Math.max(2, ratePct)) : 100}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Secondary Source & Model Metadata */}
+                  <div className="space-y-2 border-t border-b border-border py-4">
+                    <Link
+                      to={`/results/${run.id}`}
+                      className="focus-ring group block"
+                    >
+                      <h2 className="truncate font-heading text-lg font-semibold text-text transition-colors group-hover:text-accent">
+                        {run.sourceName}
+                      </h2>
+                    </Link>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      <span className="font-mono text-xs text-muted">
                         {formatRunDate(run.createdAt)}
-                      </p>
+                      </span>
+                      {winner ? (
+                        <span className="inline-flex items-center gap-1 font-mono text-xs text-accent">
+                          <Trophy size={12} weight="regular" aria-hidden="true" />
+                          <span>{formatModelName(winner.id, winner.algorithm)}</span>
+                        </span>
+                      ) : null}
+                      {run.isStub ? <Badge variant="warning">Demo</Badge> : null}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-6 border-t border-b border-border py-5">
-                    <div>
-                      <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                        Flows analyzed
-                      </span>
-                      <span className="mt-1.5 block text-2xl font-semibold text-text">
-                        <AnimatedNumber value={run.validRows} />
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                        Anomalies (1% FPR)
-                      </span>
-                      <span
-                        className={`mt-1.5 block text-2xl font-semibold ${
-                          anomalies > 0 ? 'text-anomaly' : 'text-benign'
-                        }`}
-                      >
-                        <AnimatedNumber value={anomalies} />
-                      </span>
-                    </div>
-                  </div>
-
+                  {/* Actions */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <Link
                       to={`/results/${run.id}`}

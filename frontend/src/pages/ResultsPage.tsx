@@ -5,6 +5,8 @@ import {
   CaretLeft,
   CaretRight,
   Plus,
+  ShieldCheck,
+  ShieldWarning,
   Trophy,
   WarningCircle,
 } from '@phosphor-icons/react'
@@ -119,10 +121,12 @@ export function ResultsPage() {
   }
 
   const winnerFlagged = getFlaggedCount(winnerModel, sensitivity)
+  const hasAnomalies = winnerFlagged > 0
   const winnerRatePct = run.validRows > 0 ? (winnerFlagged / run.validRows) * 100 : 0
   const winnerEstLatency = getEstimatedLatencyMs(winnerModel, run.validRows)
   const winnerLatencyMs = winnerEstLatency ?? run.requestLatencyMs
   const winnerLatencyDecimals = winnerEstLatency !== null && winnerEstLatency < 10 ? 1 : 0
+  const fprLabel = sensitivity === 'fpr_1pct' ? '1% FPR' : '0.1% FPR'
 
   return (
     <div className="space-y-16">
@@ -187,62 +191,67 @@ export function ResultsPage() {
         ) : null}
       </header>
 
-      {/* Winner Section */}
-      <section aria-labelledby="winner-heading" className="space-y-8">
-        <div className="glass card-selected relative p-7 sm:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-2.5">
-              <Badge variant="winner" icon={<Trophy size={13} weight="fill" />}>
-                Best model
-              </Badge>
-              <h2
-                id="winner-heading"
-                className="font-heading text-2xl font-semibold text-text sm:text-3xl"
+      {/* Primary Result Hero Section (Solid Success / Danger Header + Stat Cards) */}
+      <section aria-labelledby="result-heading" className="space-y-8">
+        <div
+          className={`p-7 sm:p-8 ${
+            hasAnomalies
+              ? 'bg-solid-danger-bg text-solid-danger-fg'
+              : 'bg-solid-success-bg text-solid-success-fg'
+          }`}
+        >
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4 sm:items-center">
+              <span
+                aria-hidden="true"
+                className="flex h-14 w-14 shrink-0 items-center justify-center border border-current/30 bg-black/10"
               >
-                {formatModelName(winnerModel.id, winnerModel.algorithm)}
-              </h2>
-              <p className="font-mono text-xs text-muted">
-                ID: {winnerModel.id} · prep {winnerModel.preprocessing} · threshold{' '}
-                {winnerModel.thresholds[sensitivity].toFixed(3)}
-              </p>
+                {hasAnomalies ? (
+                  <ShieldWarning size={36} weight="duotone" />
+                ) : (
+                  <ShieldCheck size={36} weight="duotone" />
+                )}
+              </span>
+
+              <div className="space-y-1.5">
+                <span className="block font-mono text-xs font-semibold uppercase tracking-[0.14em] opacity-90">
+                  {hasAnomalies ? 'Detection verdict · Threat alert' : 'Detection verdict · Clean'}
+                </span>
+                <h2
+                  id="result-heading"
+                  className="font-heading text-2xl font-bold tracking-tight sm:text-4xl"
+                >
+                  {hasAnomalies
+                    ? `${winnerFlagged.toLocaleString()} ${winnerFlagged === 1 ? 'anomaly' : 'anomalies'} detected`
+                    : 'No anomalies detected'}
+                </h2>
+                <p className="font-mono text-xs opacity-90">
+                  {run.validRows.toLocaleString()} flows scored · {fprLabel} threshold (
+                  {winnerModel.thresholds[sensitivity].toFixed(3)})
+                </p>
+              </div>
             </div>
 
-            {winnerModel.prAuc !== null ? (
-              <div className="border border-border bg-surface px-4 py-2.5 text-right">
-                <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
-                  Benchmark PR-AUC
-                </span>
-                <span className="tabular-mono text-lg font-semibold text-accent">
-                  {winnerModel.prAuc.toFixed(3)}
-                </span>
-              </div>
-            ) : null}
+            <div className="border-t border-current/25 pt-4 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8 sm:text-right">
+              <span className="block font-mono text-xs uppercase tracking-wider opacity-85">
+                Anomaly rate
+              </span>
+              <span className="mt-1 block text-4xl font-bold sm:text-5xl">
+                <AnimatedNumber value={winnerRatePct} decimals={1} suffix="%" />
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Winner 4 Stat Cards */}
+        {/* 4 Result Stat Cards */}
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 lg:gap-8">
-          <TiltCard>
-            <p className="font-mono text-xs uppercase tracking-wider text-muted">
-              Flows analyzed
-            </p>
-            <p className="mt-4 text-3xl font-semibold text-text sm:text-4xl">
-              <AnimatedNumber value={run.validRows} />
-            </p>
-            <p className="mt-2 font-mono text-xs text-muted">
-              {run.totalRows !== run.validRows
-                ? `of ${run.totalRows.toLocaleString()} uploaded rows`
-                : 'Valid network connections'}
-            </p>
-          </TiltCard>
-
           <TiltCard>
             <p className="font-mono text-xs uppercase tracking-wider text-muted">
               Anomalies detected
             </p>
             <p
               className={`mt-4 text-3xl font-semibold sm:text-4xl ${
-                winnerFlagged > 0 ? 'text-anomaly' : 'text-benign'
+                hasAnomalies ? 'text-anomaly' : 'text-benign'
               }`}
             >
               <AnimatedNumber value={winnerFlagged} />
@@ -264,10 +273,28 @@ export function ResultsPage() {
               className="mt-4 h-2 w-full bg-surface-strong border border-border overflow-hidden"
             >
               <div
-                className="h-full bg-anomaly transition-[width] duration-700"
-                style={{ width: `${Math.min(100, Math.max(winnerRatePct > 0 ? 2 : 0, winnerRatePct))}%` }}
+                className={`h-full transition-[width] duration-700 ${
+                  hasAnomalies ? 'bg-anomaly' : 'bg-benign'
+                }`}
+                style={{
+                  width: `${hasAnomalies ? Math.min(100, Math.max(2, winnerRatePct)) : 100}%`,
+                }}
               />
             </div>
+          </TiltCard>
+
+          <TiltCard>
+            <p className="font-mono text-xs uppercase tracking-wider text-muted">
+              Flows analyzed
+            </p>
+            <p className="mt-4 text-3xl font-semibold text-text sm:text-4xl">
+              <AnimatedNumber value={run.validRows} />
+            </p>
+            <p className="mt-2 font-mono text-xs text-muted">
+              {run.totalRows !== run.validRows
+                ? `of ${run.totalRows.toLocaleString()} uploaded rows`
+                : 'Valid network connections'}
+            </p>
           </TiltCard>
 
           <TiltCard>
@@ -290,7 +317,7 @@ export function ResultsPage() {
         </div>
       </section>
 
-      {/* Model Comparison Section */}
+      {/* Model Comparison Section (After Result) */}
       <section aria-labelledby="comparison-heading" className="space-y-8">
         <div className="space-y-2">
           <h2 id="comparison-heading" className="font-heading text-2xl font-semibold text-text">
@@ -307,14 +334,23 @@ export function ResultsPage() {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between pr-6">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <Badge variant="winner">Best model</Badge>
-                  <span className="font-mono text-xs text-muted">{winnerModel.id}</span>
+                  <Badge variant="winner" icon={<Trophy size={13} weight="fill" />}>
+                    Best model
+                  </Badge>
+                  <span className="font-mono text-xs text-muted">
+                    {winnerModel.id} · prep {winnerModel.preprocessing}
+                  </span>
+                  {winnerModel.prAuc !== null ? (
+                    <span className="font-mono text-xs text-accent">
+                      PR-AUC {winnerModel.prAuc.toFixed(3)}
+                    </span>
+                  ) : null}
                 </div>
                 <h3 className="font-heading text-xl font-semibold text-text">
                   {formatModelName(winnerModel.id, winnerModel.algorithm)}
                 </h3>
                 <p className="font-mono text-xs text-muted">
-                  Baseline reference for cross-model agreement
+                  Primary detector &amp; baseline reference for cross-model agreement
                 </p>
               </div>
 
