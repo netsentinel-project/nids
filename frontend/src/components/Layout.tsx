@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   ArrowsClockwise,
   ClockCounterClockwise,
   Desktop,
@@ -53,8 +54,8 @@ export function Layout() {
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   const isNewActive = location.pathname === '/'
-  const isHistoryActive =
-    location.pathname === '/history' || location.pathname.startsWith('/results/')
+  const isResultsRoute = location.pathname.startsWith('/results/')
+  const isHistoryActive = location.pathname === '/history' || isResultsRoute
 
   useEffect(() => {
     setDrawerOpen(false)
@@ -116,20 +117,30 @@ export function Layout() {
         </div>
 
         {/* Navigation */}
-        <nav aria-label="Primary navigation" className="space-y-2">
+        <nav aria-label="Primary navigation" className="space-y-3">
+          {isResultsRoute ? (
+            <Link
+              to="/history"
+              className="focus-ring mb-4 flex min-h-[48px] items-center gap-3 border border-border bg-surface px-5 py-3 font-heading text-sm font-semibold text-text transition-colors hover:border-accent hover:text-accent"
+            >
+              <ArrowLeft size={18} weight="regular" aria-hidden="true" />
+              <span>Back to History</span>
+            </Link>
+          ) : null}
+
           <Link
             to="/"
             aria-current={isNewActive ? 'page' : undefined}
-            className={`focus-ring flex min-h-[44px] items-center gap-3 border px-4 py-2.5 font-heading text-sm font-medium transition-colors ${
+            className={`focus-ring flex min-h-[54px] items-center gap-3.5 border px-5 py-3.5 font-heading text-base font-semibold transition-colors ${
               isNewActive
-                ? 'card-selected border-l-[3px] border-l-accent text-text'
+                ? 'border-accent bg-accent text-accent-contrast'
                 : 'border-transparent text-muted hover:border-border hover:bg-surface hover:text-text'
             }`}
           >
             <Scan
-              size={18}
+              size={22}
               weight="regular"
-              className={isNewActive ? 'text-accent' : 'text-muted'}
+              className={isNewActive ? 'text-accent-contrast' : 'text-muted'}
               aria-hidden="true"
             />
             <span>New</span>
@@ -138,16 +149,16 @@ export function Layout() {
           <Link
             to="/history"
             aria-current={isHistoryActive ? 'page' : undefined}
-            className={`focus-ring flex min-h-[44px] items-center gap-3 border px-4 py-2.5 font-heading text-sm font-medium transition-colors ${
+            className={`focus-ring flex min-h-[54px] items-center gap-3.5 border px-5 py-3.5 font-heading text-base font-semibold transition-colors ${
               isHistoryActive
-                ? 'card-selected border-l-[3px] border-l-accent text-text'
+                ? 'border-accent bg-accent text-accent-contrast'
                 : 'border-transparent text-muted hover:border-border hover:bg-surface hover:text-text'
             }`}
           >
             <ClockCounterClockwise
-              size={18}
+              size={22}
               weight="regular"
-              className={isHistoryActive ? 'text-accent' : 'text-muted'}
+              className={isHistoryActive ? 'text-accent-contrast' : 'text-muted'}
               aria-hidden="true"
             />
             <span>History</span>
@@ -224,7 +235,7 @@ export function Layout() {
       </aside>
 
       {/* Mobile / Tablet Top Bar (< 1024px) */}
-      <header className="glass-strong !border-0 !shadow-none sticky top-0 z-30 flex min-h-[64px] items-center justify-between gap-4 px-4 sm:px-6 lg:hidden">
+      <header className="glass !border-0 !shadow-none sticky top-0 z-30 flex min-h-[64px] items-center justify-between gap-3 px-4 sm:px-6 lg:hidden">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -236,12 +247,23 @@ export function Layout() {
             <List size={22} weight="regular" />
           </button>
 
-          <Link to="/" className="focus-ring flex items-center gap-2.5 min-w-0">
-            <ShieldCheck size={20} weight="duotone" className="shrink-0 text-accent" aria-hidden="true" />
-            <span className="truncate font-brand text-[11px] tracking-[0.06em] text-text uppercase">
-              Network Intrusion Detection
-            </span>
-          </Link>
+          {isResultsRoute ? (
+            <Link
+              to="/history"
+              aria-label="Back to History"
+              className="focus-ring inline-flex min-h-[44px] shrink-0 items-center gap-2 border border-border bg-surface px-3 py-2 font-heading text-xs font-semibold text-text hover:border-accent hover:text-accent"
+            >
+              <ArrowLeft size={16} weight="regular" aria-hidden="true" />
+              <span>Back to History</span>
+            </Link>
+          ) : (
+            <Link to="/" className="focus-ring flex items-center gap-2.5 min-w-0">
+              <ShieldCheck size={20} weight="duotone" className="shrink-0 text-accent" aria-hidden="true" />
+              <span className="truncate font-brand text-[11px] tracking-[0.06em] text-text uppercase">
+                Network Intrusion Detection
+              </span>
+            </Link>
+          )}
         </div>
 
         <span
