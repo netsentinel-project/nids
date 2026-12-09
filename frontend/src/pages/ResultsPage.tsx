@@ -45,15 +45,6 @@ const FILTER_OPTIONS: Array<SegmentedOption<FlowFilter>> = [
   { value: 'anomalies', label: 'Anomalies' },
 ]
 
-function formatTimestamp(iso: string): string {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return iso
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date)
-}
-
 export function ResultsPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
