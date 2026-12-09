@@ -316,11 +316,12 @@ export function NewPage() {
   // Full-content Analyzing state
   if (analyzing) {
     return (
-      <section
-        aria-live="polite"
-        aria-busy="true"
-        className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center text-center"
-      >
+      <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
+        <section
+          aria-live="polite"
+          aria-busy="true"
+          className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center text-center"
+        >
         <div className="glass hero-breathe card-selected relative flex h-40 w-40 items-center justify-center overflow-hidden">
           <span className="hero-scan-beam" aria-hidden="true" />
           <span className="pointer-events-none absolute top-0 left-0 h-4 w-4 border-t-2 border-l-2 border-accent" />
@@ -359,10 +360,12 @@ export function NewPage() {
           </SecondaryButton>
         </div>
       </section>
+      </div>
     )
   }
 
   return (
+    <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
     <section className="mx-auto flex min-h-[74vh] max-w-2xl flex-col items-center justify-center text-center">
       {/* Hidden file input */}
       <input
@@ -609,5 +612,6 @@ export function NewPage() {
         )}
       </Modal>
     </section>
+    </div>
   )
 }

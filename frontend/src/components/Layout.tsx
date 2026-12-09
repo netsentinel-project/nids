@@ -218,7 +218,7 @@ export function Layout() {
       {/* Desktop Fixed Sidebar (>= 1024px) */}
       <aside
         aria-label="Sidebar"
-        className="glass fixed inset-y-0 left-0 z-30 hidden w-[280px] border-t-0 border-b-0 border-l-0 lg:block"
+        className="glass !border-0 !shadow-none fixed inset-y-0 left-0 z-30 hidden w-[280px] lg:block"
       >
         {sidebarContent(false)}
       </aside>
@@ -272,7 +272,7 @@ export function Layout() {
           }`}
         />
         <aside
-          className={`glass-strong relative z-10 h-full w-[280px] max-w-[85vw] border-t-0 border-b-0 border-l-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`glass-strong !border-0 !shadow-none relative z-10 h-full w-[280px] max-w-[85vw] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             drawerOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -282,7 +282,7 @@ export function Layout() {
 
       {/* Main Content */}
       <div className="relative z-10 lg:pl-[280px]">
-        <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
+        <main className="w-full">
           <Outlet context={api satisfies ApiContextState} />
         </main>
       </div>

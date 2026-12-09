@@ -47,6 +47,7 @@ export function HistoryPage() {
   }
 
   return (
+    <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
     <div className="space-y-12">
       <header className="flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
@@ -254,6 +255,7 @@ export function HistoryPage() {
           })}
         </div>
       )}
+    </div>
     </div>
   )
 }
