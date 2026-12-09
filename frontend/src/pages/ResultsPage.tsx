@@ -236,7 +236,7 @@ export function ResultsPage() {
       {/* Padded Main Body */}
       <div className="mx-auto w-full max-w-6xl space-y-16 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
         {/* Controls & Run Metadata */}
-        <header className="space-y-6 border-b border-border pb-8">
+        <header className="pb-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/history"
@@ -263,21 +263,6 @@ export function ResultsPage() {
                 New analysis
               </PrimaryButton>
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Badge variant="neutral">
-                {run.sourceType === 'sample' ? 'Sample dataset' : 'CSV upload'}
-              </Badge>
-              {run.isStub ? <Badge variant="warning">Demo mode (stub)</Badge> : null}
-              <span className="font-mono text-xs text-muted">
-                {formatTimestamp(run.createdAt)}
-              </span>
-            </div>
-            <p className="font-heading text-2xl font-semibold tracking-tight text-text">
-              {run.sourceName}
-            </p>
           </div>
 
           {run.skippedCount > 0 ? (
