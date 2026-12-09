@@ -1,5 +1,6 @@
 """Evaluation thresholds, PR-AUC, FPR-calibrated recall, and family breakdown."""
 
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -7,17 +8,47 @@ from sklearn.metrics import average_precision_score
 
 from src.core import config
 
+FprPoints = Mapping[str, float] | Sequence[float]
+
+
+def _fpr_label(fpr: float) -> str:
+    """Format an FPR float (e.g. 0.01 -> 'fpr_1pct', 0.001 -> 'fpr_0_1pct')."""
+    pct = f"{fpr * 100:.6g}".replace(".", "_")
+    return f"fpr_{pct}pct"
+
+
+def normalize_fpr_points(fpr_points: FprPoints | None = None) -> dict[str, float]:
+    """Normalize an FPR mapping or sequence of rates into `{name: fpr}`."""
+    raw = config.FPR_POINTS if fpr_points is None else fpr_points
+    if isinstance(raw, Mapping):
+        items = list(raw.items())
+    elif isinstance(raw, Sequence) and not isinstance(raw, (str, bytes)):
+        items = [(_fpr_label(float(fpr)), float(fpr)) for fpr in raw]
+    else:
+        raise TypeError("fpr_points must be a mapping {name: fpr} or sequence of floats")
+
+    if not items:
+        raise ValueError("fpr_points must contain at least one target FPR")
+
+    normalized: dict[str, float] = {}
+    for name, fpr in items:
+        val = float(fpr)
+        if not (0.0 < val < 1.0):
+            raise ValueError(f"Target FPR for {name!r} must be in (0, 1), got {val}")
+        normalized[str(name)] = val
+    return normalized
+
 
 def compute_thresholds(
     val_benign_scores: np.ndarray,
-    fpr_points: dict[str, float] | None = None,
+    fpr_points: FprPoints | None = None,
 ) -> dict[str, float]:
     """Compute anomaly-score thresholds from benign validation scores only."""
     scores = np.asarray(val_benign_scores, dtype=np.float64).reshape(-1)
     if scores.size == 0:
         raise ValueError("Cannot compute thresholds from empty benign validation scores")
 
-    points = fpr_points if fpr_points is not None else config.FPR_POINTS
+    points = normalize_fpr_points(fpr_points)
     return {name: float(np.quantile(scores, 1.0 - fpr)) for name, fpr in points.items()}
 
 
@@ -65,6 +96,7 @@ def evaluate_scores(
     test_is_attack: np.ndarray,
     test_families: np.ndarray,
     attempted_scores: np.ndarray | None = None,
+    fpr_points: FprPoints | None = None,
 ) -> tuple[dict[str, float], dict[str, Any]]:
     """Compute thresholds on benign validation scores and full test/stress metrics."""
     val_s = np.asarray(val_scores, dtype=np.float64).reshape(-1)
@@ -74,9 +106,7 @@ def evaluate_scores(
     test_fam = np.asarray(test_families, dtype=object).reshape(-1)
 
     benign_val_scores = val_s[val_y == 0]
-    thresholds = compute_thresholds(benign_val_scores)
-    thr_1 = thresholds["fpr_1pct"]
-    thr_01 = thresholds["fpr_0_1pct"]
+    thresholds = compute_thresholds(benign_val_scores, fpr_points=fpr_points)
 
     per_family: dict[str, dict[str, Any]] = {}
     attack_mask = test_y == 1
@@ -85,37 +115,30 @@ def evaluate_scores(
         for fam in attack_families:
             fam_mask = attack_mask & (test_fam == fam)
             fam_scores = test_s[fam_mask]
-            per_family[fam] = {
-                "n": int(fam_mask.sum()),
-                "recall_at_fpr_1pct": float(np.mean(fam_scores > thr_1)),
-                "recall_at_fpr_0_1pct": float(np.mean(fam_scores > thr_01)),
-            }
+            fam_entry: dict[str, Any] = {"n": int(fam_mask.sum())}
+            for name, thr in thresholds.items():
+                fam_entry[f"recall_at_{name}"] = float(np.mean(fam_scores > thr))
+            per_family[fam] = fam_entry
 
     if attempted_scores is not None and len(attempted_scores) > 0:
         att_s = np.asarray(attempted_scores, dtype=np.float64).reshape(-1)
-        attempted_metrics = {
-            "n": int(att_s.size),
-            "recall_at_fpr_1pct": float(np.mean(att_s > thr_1)),
-            "recall_at_fpr_0_1pct": float(np.mean(att_s > thr_01)),
-        }
+        attempted_metrics: dict[str, Any] = {"n": int(att_s.size)}
+        for name, thr in thresholds.items():
+            attempted_metrics[f"recall_at_{name}"] = float(np.mean(att_s > thr))
     else:
-        attempted_metrics = {
-            "n": 0,
-            "recall_at_fpr_1pct": 0.0,
-            "recall_at_fpr_0_1pct": 0.0,
-        }
+        attempted_metrics = {"n": 0}
+        for name in thresholds:
+            attempted_metrics[f"recall_at_{name}"] = 0.0
 
-    metrics: dict[str, Any] = {
-        "pr_auc": pr_auc(test_y, test_s),
-        "recall_at_fpr_1pct": recall_at_threshold(test_y, test_s, thr_1),
-        "recall_at_fpr_0_1pct": recall_at_threshold(test_y, test_s, thr_01),
-        "realized_fpr": {
-            "fpr_1pct": realized_fpr(test_y, test_s, thr_1),
-            "fpr_0_1pct": realized_fpr(test_y, test_s, thr_01),
-        },
-        "per_family": per_family,
-        "attempted": attempted_metrics,
+    metrics: dict[str, Any] = {"pr_auc": pr_auc(test_y, test_s)}
+    for name, thr in thresholds.items():
+        metrics[f"recall_at_{name}"] = recall_at_threshold(test_y, test_s, thr)
+    metrics["realized_fpr"] = {
+        name: realized_fpr(test_y, test_s, thr) for name, thr in thresholds.items()
     }
+    metrics["per_family"] = per_family
+    metrics["attempted"] = attempted_metrics
+
     if int(np.sum(val_y == 1)) > 0:
         metrics["val_pr_auc"] = pr_auc(val_y, val_s)
 
