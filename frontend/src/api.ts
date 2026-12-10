@@ -43,7 +43,7 @@ async function parseErrorResponse(res: Response): Promise<ApiError> {
 }
 
 export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
-  const res = await fetch(`${API_BASE}/health`, { signal })
+  const res = await fetch(`${API_BASE}/health`, { signal, credentials: "include" })
   if (!res.ok) {
     throw await parseErrorResponse(res)
   }
@@ -51,7 +51,7 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
 }
 
 export async function getModels(signal?: AbortSignal): Promise<ModelsResponse> {
-  const res = await fetch(`${API_BASE}/models`, { signal })
+  const res = await fetch(`${API_BASE}/models`, { signal, credentials: "include" })
   if (!res.ok) {
     throw await parseErrorResponse(res)
   }
@@ -77,6 +77,7 @@ export async function predict(
     method: 'POST',
     body: formData,
     signal,
+    credentials: "include"
   })
   if (!res.ok) {
     throw await parseErrorResponse(res)

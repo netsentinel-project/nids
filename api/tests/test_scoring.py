@@ -2,6 +2,7 @@ from pathlib import Path
 
 import numpy as np
 import onnx
+import pytest
 from app.scoring import NpzMahalanobisScorer, OnnxScorer
 from onnx import TensorProto, helper, numpy_helper
 
@@ -75,3 +76,34 @@ def test_onnx_scorer_matmul_and_sign(tmp_path: Path) -> None:
 
     scorer_neg = OnnxScorer(onnx_path, output_name="scores", score_sign=-1)
     assert np.allclose(scorer_neg.score(X), -raw_expected, rtol=1e-6, atol=1e-6)
+
+
+def test_onnx_scorer_applies_numpy_feature_filter(tmp_path: Path) -> None:
+    """Filter LOF inputs before ONNX and reject mismatched P1 feature counts."""
+    weights = np.array([[0.5], [2.0]], dtype=np.float32)
+    graph = helper.make_graph(
+        [helper.make_node("MatMul", inputs=["X", "W"], outputs=["score_samples"])],
+        "filtered_scorer",
+        [helper.make_tensor_value_info("X", TensorProto.FLOAT, [None, 2])],
+        [helper.make_tensor_value_info("score_samples", TensorProto.FLOAT, [None, 1])],
+        initializer=[numpy_helper.from_array(weights, name="W")],
+    )
+    model = helper.make_model(
+        graph,
+        opset_imports=[helper.make_opsetid("", 13)],
+        ir_version=8,
+    )
+    onnx_path = tmp_path / "lof.onnx"
+    onnx.save(model, onnx_path)
+
+    scorer = OnnxScorer(
+        onnx_path,
+        output_name="score_samples",
+        score_sign=-1,
+        keep_idx=[0, 2],
+        input_feature_count=3,
+    )
+    X = np.array([[1.0, 100.0, 3.0]], dtype=np.float32)
+    assert np.allclose(scorer.score(X), [-6.5])
+    with pytest.raises(ValueError, match="Expected 3 input features, got 2"):
+        scorer.score(X[:, :2])

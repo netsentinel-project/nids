@@ -4,6 +4,8 @@ from typing import Protocol
 import numpy as np
 import onnxruntime as ort
 
+from src.models.lof import score_onnx
+
 
 class Scorer(Protocol):
     """Common interface for anomaly scorers (higher = more anomalous)."""
@@ -19,10 +21,14 @@ class OnnxScorer:
         model_path: str | Path,
         output_name: str,
         score_sign: float = 1.0,
+        keep_idx: list[int] | np.ndarray | None = None,
+        input_feature_count: int | None = None,
     ) -> None:
         self.model_path = Path(model_path)
         self.output_name = output_name
         self.score_sign = float(score_sign)
+        self.keep_idx = keep_idx
+        self.input_feature_count = input_feature_count
         self.session = ort.InferenceSession(
             str(self.model_path),
             providers=["CPUExecutionProvider"],
@@ -39,11 +45,14 @@ class OnnxScorer:
 
     def score(self, X: np.ndarray) -> np.ndarray:
         """Run ONNX inference and return flattened, signed anomaly scores."""
-        arr = np.asarray(X, dtype=np.float32)
-        if arr.shape[0] == 0:
-            return np.empty((0,), dtype=np.float64)
-        raw = self.session.run([self.output_name], {self.input_name: arr})[0]
-        return np.asarray(raw, dtype=np.float64).reshape(-1) * self.score_sign
+        return score_onnx(
+            self.session,
+            X,
+            keep_idx=self.keep_idx,
+            output_name=self.output_name,
+            score_sign=self.score_sign,
+            expected_feature_count=self.input_feature_count,
+        )
 
 
 class NpzMahalanobisScorer:
