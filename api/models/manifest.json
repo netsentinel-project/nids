@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "release_tag": "models-v1.1",
-  "base_url": "https://github.com/netsentinel-project/nids/releases/download/models-v1.1/",
+  "release_tag": "models-v1.2",
+  "base_url": "https://github.com/netsentinel-project/nids/releases/download/models-v1.2/",
   "models": [
     {
       "id": "iforest-p1",
@@ -50,6 +50,29 @@
       ]
     },
     {
+      "id": "maha-p1-sample",
+      "files": [
+        {
+          "role": "model",
+          "asset": "maha-p1-sample.model.npz",
+          "sha256": "fc6e787ef330446d686fd0d75cfc53b0b24da75dad715807930d9b98424118ba",
+          "size_bytes": 51068
+        },
+        {
+          "role": "preprocessing",
+          "asset": "maha-p1-sample.preprocessing.json",
+          "sha256": "e12e012261c45a8d7ac77d3f831e7b1aed0cbe6997dc25e1511ce6a085fd6882",
+          "size_bytes": 7755
+        },
+        {
+          "role": "meta",
+          "asset": "maha-p1-sample.meta.json",
+          "sha256": "cddfa9425b5b6f4fa228ad25b8c9ce11fe3ccc31b099549b9341e2eabb33a1f2",
+          "size_bytes": 3165
+        }
+      ]
+    },
+    {
       "id": "gmm-p1",
       "files": [
         {
@@ -67,8 +90,8 @@
         {
           "role": "meta",
           "asset": "gmm-p1.meta.json",
-          "sha256": "893255699c98aac925147be9925035ee04bfe6690bbbedb9d25d7512d79c0af8",
-          "size_bytes": 1208
+          "sha256": "feacb9638fcc23d94cc36f26579316ff756f888e17ae83ce71db538a2e750616",
+          "size_bytes": 1201
         }
       ]
     }
