@@ -29,9 +29,7 @@ def score_onnx(
     if arr.ndim != 2:
         raise ValueError(f"Expected a 2D feature array, got shape {arr.shape}")
     if expected_feature_count is not None and arr.shape[1] != expected_feature_count:
-        raise ValueError(
-            f"Expected {expected_feature_count} input features, got {arr.shape[1]}"
-        )
+        raise ValueError(f"Expected {expected_feature_count} input features, got {arr.shape[1]}")
 
     if keep_idx is not None:
         indices = np.asarray(keep_idx, dtype=np.intp)
@@ -139,4 +137,3 @@ class LOFModel(AnomalyModel):
             "keep_idx": self.keep_idx_.tolist(),
             "sha256": digest,
         }
-

@@ -103,7 +103,9 @@ def test_lof_onnx_parity(tmp_path: Path) -> None:
     full_train_path = data.resolve_split_path("train")
     full_train_rows = parquet.ParquetFile(full_train_path).metadata.num_rows
     full_model_data_mb = (
-        full_train_rows * export_info["input_feature_count"] * np.dtype(np.float32).itemsize
+        full_train_rows
+        * export_info["input_feature_count"]
+        * np.dtype(np.float32).itemsize
         / (1024**2)
     )
     print(
