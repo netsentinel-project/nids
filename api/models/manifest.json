@@ -1,6 +1,53 @@
 {
   "schema_version": 1,
-  "release_tag": null,
-  "base_url": null,
-  "models": []
+  "release_tag": "models-v1",
+  "base_url": "https://github.com/netsentinel-project/nids/releases/download/models-v1/",
+  "models": [
+    {
+      "id": "iforest-p1",
+      "files": [
+        {
+          "role": "model",
+          "asset": "iforest-p1.model.onnx",
+          "sha256": "732704abead39f204032d5f228a4689fbca318361f738f368783a52a40755f0b",
+          "size_bytes": 1601675
+        },
+        {
+          "role": "preprocessing",
+          "asset": "iforest-p1.preprocessing.json",
+          "sha256": "e12e012261c45a8d7ac77d3f831e7b1aed0cbe6997dc25e1511ce6a085fd6882",
+          "size_bytes": 7755
+        },
+        {
+          "role": "meta",
+          "asset": "iforest-p1.meta.json",
+          "sha256": "ab3c0bebdd953f4b6f7530e3c4e93ca71376ff8a70030308b8f65288664ecc79",
+          "size_bytes": 3121
+        }
+      ]
+    },
+    {
+      "id": "lof-p1",
+      "files": [
+        {
+          "role": "model",
+          "asset": "lof-p1.model.onnx",
+          "sha256": "2798ec19c0483025fc69e3b6236a0165bbd6ddafb580a855a4b71d75429326ff",
+          "size_bytes": 8206482
+        },
+        {
+          "role": "preprocessing",
+          "asset": "lof-p1.preprocessing.json",
+          "sha256": "e12e012261c45a8d7ac77d3f831e7b1aed0cbe6997dc25e1511ce6a085fd6882",
+          "size_bytes": 7755
+        },
+        {
+          "role": "meta",
+          "asset": "lof-p1.meta.json",
+          "sha256": "d01c5ac88922f150a3145377029f5546c84263bfcece1d74010248ca9d7b0f99",
+          "size_bytes": 3781
+        }
+      ]
+    }
+  ]
 }
