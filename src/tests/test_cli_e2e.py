@@ -113,8 +113,8 @@ def test_unpack_rejects_path_traversal(isolated_env: Path) -> None:
         cli.main(["unpack", str(evil_zip)])
 
 
-def test_run_returns_nonzero_when_skeleton_fails(isolated_env: Path) -> None:
+def test_run_succeeds_for_implemented_iforest(isolated_env: Path) -> None:
     cli.main(["build-data"])
     cli.main(["make-splits"])
     exit_code = cli.main(["run", "iforest"])
-    assert exit_code != 0
+    assert exit_code == 0
