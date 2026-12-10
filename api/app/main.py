@@ -88,6 +88,7 @@ def create_app(models_dir: Path | str | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=config.ALLOWED_ORIGINS,
         allow_origin_regex=config.ALLOWED_ORIGIN_REGEX,
+        allow_credentials=True,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
