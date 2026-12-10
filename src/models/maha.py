@@ -16,6 +16,7 @@ score(X) returns the Mahalanobis distance
 export(out_dir) writes `out_dir / "model.npz"` with `mean` (d,) and `inv_cov` (d, d).
 """
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -59,9 +60,12 @@ class MahalanobisModel(AnomalyModel):
         path = out_dir / "model.npz"
         np.savez(path, mean=self.mean_, inv_cov=self.inv_cov_)
         return {
-            "name": self.name,
-            "path": str(path),
-            "n_features": int(self.mean_.shape[0]),
+            "format": "npz",
+            "file": path.name,
+            "score_sign": 1,
+            "onnx_output_name": None,
+            "input_feature_count": int(self.mean_.shape[0]),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "estimator": "LedoitWolf",
             "shrinkage": self.shrinkage_,
         }
