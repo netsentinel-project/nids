@@ -61,10 +61,18 @@ def run_exported(
 
     if fmt == "onnx":
         sess = ort.InferenceSession(str(model_file), providers=["CPUExecutionProvider"])
-        input_name = sess.get_inputs()[0].name
-        output_name = export_info.get("onnx_output_name") or sess.get_outputs()[0].name
-        raw = sess.run([output_name], {input_name: X_f32})[0]
-        return np.asarray(raw, dtype=np.float64).reshape(-1) * score_sign
+        from src.models.lof import score_onnx
+
+        return score_onnx(
+            sess,
+            X_f32,
+            keep_idx=export_info.get("keep_idx"),
+            output_name=export_info.get("onnx_output_name"),
+            score_sign=score_sign,
+            expected_feature_count=export_info.get(
+                "feature_count_in", export_info.get("input_feature_count")
+            ),
+        )
 
     if fmt == "npz":
         with np.load(model_file) as npz:
@@ -273,6 +281,21 @@ def export(
         "parity_rows": int(len(parity_X)),
         "parity_max_abs_diff": max_abs_diff,
     }
+    for key in (
+        "input_dtype",
+        "input_feature_count",
+        "feature_count_in",
+        "keep_idx",
+        "sha256",
+        "estimator",
+        "shrinkage",
+        "n_components",
+        "covariance_type",
+        "reg_covar",
+        "converged",
+    ):
+        if key in export_info:
+            export_block[key] = export_info[key]
 
     result_path = config.RESULTS / f"{exp_id}.json"
     if sample is None and result_path.is_file():

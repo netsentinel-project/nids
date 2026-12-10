@@ -59,8 +59,8 @@ def resolve_github_repo(repo_arg: str | None = None) -> str:
 
 
 def _find_model_file(art_dir: Path, exp_id: str) -> Path:
-    for ext in ("onnx", "npz"):
-        candidate = art_dir / f"model.{ext}"
+    for filename in ("model.onnx", "lof.onnx", "model.npz"):
+        candidate = art_dir / filename
         if candidate.is_file():
             return candidate
     raise FileNotFoundError(

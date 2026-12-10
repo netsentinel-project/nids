@@ -1,15 +1,29 @@
-# Shared Python tooling config (ruff + pytest for src/ and api/).
+[project]
+name = "nids"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "mountassarbillah25", email = "mont.lahi25@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.166.0",
+    "jupyter>=1.1.1",
+    "numpy>=2.5.5",
+    "onnxconverter-common>=1.16.0",
+    "onnxruntime>=1.32.0",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "scikit-learn<1.9",
+    "seaborn>=0.13.2",
+    "skl2onnx>=1.20.0",
+    "uvicorn>=0.56.0",
+]
 
-[tool.ruff]
-line-length = 100
-target-version = "py311"
-extend-exclude = ["notebooks", "frontend", "data"]
+[project.scripts]
+nids = "nids:main"
 
-[tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
-ignore = ["E501"]
-
-[tool.pytest.ini_options]
-# Root config covers src/tests. The API has its own api/pytest.ini (run `cd api && pytest`).
-testpaths = ["src/tests"]
-pythonpath = ["."]
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
