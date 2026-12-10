@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!api/
+!api/**
+!src/
+!src/__init__.py
+!src/models/
+!src/models/__init__.py
+!src/models/base.py
+!src/models/dummy.py
+!src/models/iforest.py
+!src/models/lof.py
+!src/models/maha.py
+!src/core/
+!src/core/__init__.py
+!src/core/config.py

@@ -79,7 +79,15 @@ def _load_real_model(models_dir: Path, model_id: str) -> LoadedModel | None:
                 logger.warning("Skipping model '%s': missing export.onnx_output_name", model_id)
                 return None
             score_sign = float(export_info.get("score_sign", 1.0))
-            scorer = OnnxScorer(onnx_path, output_name=output_name, score_sign=score_sign)
+            scorer = OnnxScorer(
+                onnx_path,
+                output_name=output_name,
+                score_sign=score_sign,
+                keep_idx=export_info.get("keep_idx"),
+                input_feature_count=(
+                    len(prep.feature_order) if export_info.get("keep_idx") is not None else None
+                ),
+            )
         elif fmt == "npz" or (fmt is None and npz_path.is_file()):
             if not npz_path.is_file():
                 logger.warning("Skipping model '%s': missing model.npz", model_id)

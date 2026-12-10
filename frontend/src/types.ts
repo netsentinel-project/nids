@@ -2,6 +2,9 @@ export type SensitivityKey = 'fpr_1pct' | 'fpr_0_1pct'
 
 export type ApiStatus = 'checking' | 'waking' | 'online' | 'unreachable'
 
+export type ThemePreference = 'dark' | 'light' | 'system'
+export type ResolvedTheme = 'dark' | 'light'
+
 export interface HealthResponse {
   status: string
   stub: boolean
@@ -108,10 +111,51 @@ export interface ParsedCsvMetadata {
   familiesByRow: string[]
 }
 
-export interface SelectedData {
-  source: 'sample' | 'upload'
-  name: string
-  file: File
-  sample?: SampleEntry
-  parsed: ParsedCsvMetadata
+export interface SavedFlowRow {
+  csvRow: number
+  winnerScore: number
+  scores: Record<string, number>
+  flags: {
+    fpr_1pct: Record<string, number>
+    fpr_0_1pct: Record<string, number>
+  }
+  label?: string
+  family?: string
+}
+
+export interface SavedModelAggregate {
+  id: string
+  algorithm: string
+  preprocessing: string
+  stub: boolean
+  thresholds: Thresholds
+  flagged_fpr_1pct: number
+  flagged_fpr_0_1pct: number
+  agreement_fpr_1pct: number
+  agreement_fpr_0_1pct: number
+  inferenceMsPer1kRows: number | null
+  prAuc: number | null
+  recallAt1Pct: number | null
+}
+
+export interface AnalysisRun {
+  version: 1
+  id: string
+  createdAt: string
+  sourceType: 'upload' | 'sample'
+  sourceName: string
+  sampleId?: string
+  isStub: boolean
+  totalRows: number
+  validRows: number
+  skippedCount: number
+  skippedPreview: SkippedRow[]
+  requestLatencyMs: number
+  winnerModelId: string
+  winnerReason: 'api' | 'config' | 'fallback'
+  hasLabels: boolean
+  hasFamily: boolean
+  models: SavedModelAggregate[]
+  flows: SavedFlowRow[]
+  flowsTruncated: boolean
 }
