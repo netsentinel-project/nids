@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy the API to Google Cloud Run (only the api/ folder is uploaded).
+# Deploy the API and its shared LOF scorer to Google Cloud Run.
 #
 # Usage (Git Bash / WSL / Mac / Linux):
 #   GCP_PROJECT=my-project ALLOWED_ORIGINS=https://my-site.netlify.app ./scripts/deploy_api.sh
@@ -27,7 +27,7 @@ fi
 
 echo "==> Deploying ${SERVICE} to ${GCP_PROJECT} / ${REGION}"
 gcloud run deploy "${SERVICE}" \
-  --source api \
+  --source . \
   --project "${GCP_PROJECT}" \
   --region "${REGION}" \
   --allow-unauthenticated \
