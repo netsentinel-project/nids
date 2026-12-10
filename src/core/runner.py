@@ -69,7 +69,9 @@ def run_exported(
             keep_idx=export_info.get("keep_idx"),
             output_name=export_info.get("onnx_output_name"),
             score_sign=score_sign,
-            expected_feature_count=export_info.get("feature_count_in"),
+            expected_feature_count=export_info.get(
+                "feature_count_in", export_info.get("input_feature_count")
+            ),
         )
 
     if fmt == "npz":
@@ -285,6 +287,12 @@ def export(
         "feature_count_in",
         "keep_idx",
         "sha256",
+        "estimator",
+        "shrinkage",
+        "n_components",
+        "covariance_type",
+        "reg_covar",
+        "converged",
     ):
         if key in export_info:
             export_block[key] = export_info[key]
