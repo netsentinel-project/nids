@@ -1,0 +1,10 @@
+{
+  "calibrated_on": "val",
+  "score_direction": "higher_is_more_anomalous",
+  "default": "fpr_5pct",
+  "thresholds": {
+    "fpr_5pct": 0.028182447830820495,
+    "fpr_1pct": 0.1301939669255917,
+    "fpr_0_1pct": 0.15945950191474528
+  }
+}

@@ -7,6 +7,7 @@ dist/
 # --- model files: only api/models/manifest.json is committed ---
 api/models/*
 !api/models/manifest.json
+artifcats/*
 *.joblib
 *.skops
 *.onnx
