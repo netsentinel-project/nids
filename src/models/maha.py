@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from sklearn.covariance import LedoitWolf
 
 from src.models.base import AnomalyModel
 
@@ -36,6 +35,8 @@ class MahalanobisModel(AnomalyModel):
         self.shrinkage_: float | None = None
 
     def fit(self, X: np.ndarray) -> "MahalanobisModel":
+        from sklearn.covariance import LedoitWolf
+
         X = np.asarray(X, dtype=np.float64)
         lw = LedoitWolf().fit(X)
         self.mean_ = lw.location_
