@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "release_tag": "models-v1",
-  "base_url": "https://github.com/netsentinel-project/nids/releases/download/models-v1/",
+  "release_tag": "models-v1.1",
+  "base_url": "https://github.com/netsentinel-project/nids/releases/download/models-v1.1/",
   "models": [
     {
       "id": "iforest-p1",
@@ -46,6 +46,29 @@
           "asset": "lof-p1.meta.json",
           "sha256": "d01c5ac88922f150a3145377029f5546c84263bfcece1d74010248ca9d7b0f99",
           "size_bytes": 3781
+        }
+      ]
+    },
+    {
+      "id": "gmm-p1",
+      "files": [
+        {
+          "role": "model",
+          "asset": "gmm-p1.model.onnx",
+          "sha256": "6c8b7fbb47a48f8de6d4a39b609cf04b2b81f27c645c1addfa140741992beb4f",
+          "size_bytes": 205036
+        },
+        {
+          "role": "preprocessing",
+          "asset": "gmm-p1.preprocessing.json",
+          "sha256": "48766baa341b3a8aa8301c8f18a8576e825f04135cac2c45115129c1b8401d7b",
+          "size_bytes": 7764
+        },
+        {
+          "role": "meta",
+          "asset": "gmm-p1.meta.json",
+          "sha256": "893255699c98aac925147be9925035ee04bfe6690bbbedb9d25d7512d79c0af8",
+          "size_bytes": 1208
         }
       ]
     }
