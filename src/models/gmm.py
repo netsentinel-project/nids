@@ -33,8 +33,13 @@ class GMMModel(AnomalyModel):
 
     name: str = "gmm"
 
-    def __init__(self, n_components: int = 8, reg_covar: float = 1e-4,
-                 max_iter: int = 200, random_state: int = 42) -> None:
+    def __init__(
+        self,
+        n_components: int = 8,
+        reg_covar: float = 1e-4,
+        max_iter: int = 200,
+        random_state: int = 42,
+    ) -> None:
         self.n_components = n_components
         self.reg_covar = reg_covar
         self.max_iter = max_iter
@@ -64,8 +69,13 @@ class GMMModel(AnomalyModel):
         out_dir.mkdir(parents=True, exist_ok=True)
         path = out_dir / "model.npz"
         g = self.gmm_
-        np.savez(path, weights=g.weights_, means=g.means_,
-                 covariances=g.covariances_, precisions_chol=g.precisions_cholesky_)
+        np.savez(
+            path,
+            weights=g.weights_,
+            means=g.means_,
+            covariances=g.covariances_,
+            precisions_chol=g.precisions_cholesky_,
+        )
         return {
             "name": self.name,
             "path": str(path),

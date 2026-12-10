@@ -1,5 +1,3 @@
-
-
 """Mahalanobis distance anomaly detector.
 
 Covariance estimator: **Ledoit-Wolf shrinkage** (`sklearn.covariance.LedoitWolf`),
