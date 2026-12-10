@@ -119,6 +119,7 @@ def fetch_models(
 
     return 0
 
+
 if __name__ == "__main__":
     import sys
 

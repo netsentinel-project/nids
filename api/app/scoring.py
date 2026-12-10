@@ -46,6 +46,7 @@ def score_onnx(
     raw = session.run([selected_output], {inputs[0].name: arr})[0]
     return np.asarray(raw, dtype=np.float64).reshape(-1) * float(score_sign)
 
+
 class Scorer(Protocol):
     """Common interface for anomaly scorers (higher = more anomalous)."""
 
