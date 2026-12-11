@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   ArrowsClockwise,
   ClockCounterClockwise,
   Desktop,
@@ -15,7 +14,8 @@ import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useApiStatus, type ApiContextState } from '../hooks/useApiStatus'
 import { useTheme } from '../hooks/useTheme'
-import type { ApiStatus, ThemePreference } from '../types'
+import type { ThemePreference } from '../types'
+import { EngineStatus } from './EngineStatus'
 import { SegmentedControl, type SegmentedOption } from './ui/SegmentedControl'
 
 const THEME_OPTIONS: Array<SegmentedOption<ThemePreference>> = [
@@ -23,29 +23,6 @@ const THEME_OPTIONS: Array<SegmentedOption<ThemePreference>> = [
   { value: 'light', label: 'Light theme', icon: <Sun size={22} weight="regular" /> },
   { value: 'system', label: 'System theme', icon: <Desktop size={22} weight="regular" /> },
 ]
-
-const STATUS_META: Record<ApiStatus, { label: string; dotClass: string; textClass: string }> = {
-  checking: {
-    label: 'Checking API…',
-    dotClass: 'bg-accent animate-pulse',
-    textClass: 'text-muted',
-  },
-  waking: {
-    label: 'Waking engine…',
-    dotClass: 'bg-accent animate-pulse',
-    textClass: 'text-accent',
-  },
-  online: {
-    label: 'Engine online',
-    dotClass: 'bg-benign',
-    textClass: 'text-benign',
-  },
-  unreachable: {
-    label: 'Engine offline',
-    dotClass: 'bg-anomaly',
-    textClass: 'text-anomaly',
-  },
-}
 
 export function Layout() {
   const location = useLocation()
@@ -76,8 +53,6 @@ export function Layout() {
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [drawerOpen])
-
-  const statusMeta = STATUS_META[api.status]
 
   const sidebarContent = (isMobileDrawer: boolean) => (
     <div className="flex h-full flex-col justify-between p-6">
@@ -118,20 +93,10 @@ export function Layout() {
 
         {/* Navigation */}
         <nav aria-label="Primary navigation" className="space-y-3">
-          {isResultsRoute ? (
-            <Link
-              to="/history"
-              className="focus-ring mb-4 flex min-h-[48px] items-center gap-3 border border-border bg-surface px-5 py-3 font-heading text-sm font-semibold text-text transition-colors hover:border-accent hover:text-accent"
-            >
-              <ArrowLeft size={18} weight="regular" aria-hidden="true" />
-              <span>Back to History</span>
-            </Link>
-          ) : null}
-
           <Link
             to="/"
             aria-current={isNewActive ? 'page' : undefined}
-            className={`focus-ring flex min-h-[54px] items-center gap-3.5 border px-5 py-3.5 font-heading text-base font-semibold transition-colors ${
+            className={`nav-item focus-ring flex min-h-[54px] items-center gap-3.5 border px-5 py-3.5 font-heading text-base font-semibold transition-colors ${
               isNewActive
                 ? 'border-accent bg-accent text-accent-contrast'
                 : 'border-transparent text-muted hover:border-border hover:bg-surface hover:text-text'
@@ -149,7 +114,7 @@ export function Layout() {
           <Link
             to="/history"
             aria-current={isHistoryActive ? 'page' : undefined}
-            className={`focus-ring flex min-h-[54px] items-center gap-3.5 border px-5 py-3.5 font-heading text-base font-semibold transition-colors ${
+            className={`nav-item focus-ring flex min-h-[54px] items-center gap-3.5 border px-5 py-3.5 font-heading text-base font-semibold transition-colors ${
               isHistoryActive
                 ? 'border-accent bg-accent text-accent-contrast'
                 : 'border-transparent text-muted hover:border-border hover:bg-surface hover:text-text'
@@ -168,33 +133,24 @@ export function Layout() {
 
       {/* Footer: API Status + Theme */}
       <div className="space-y-5 pt-6 border-t border-border">
-        <div className="border border-border bg-surface p-3.5 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 font-mono text-xs">
-              <span
+        <div className="space-y-3 border border-border bg-surface p-3.5">
+          <EngineStatus status={api.status} modelCount={api.models.length} />
+
+          {api.status === 'unreachable' ? (
+            <button
+              type="button"
+              onClick={api.retry}
+              aria-label="Retry API connection"
+              className="focus-ring group inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 border border-border px-3 py-1 font-mono text-[11px] text-text transition-colors hover:border-accent hover:text-accent"
+            >
+              <ArrowsClockwise
+                size={13}
+                weight="regular"
                 aria-hidden="true"
-                className={`h-2 w-2 shrink-0 ${statusMeta.dotClass}`}
+                className="transition-transform duration-500 group-hover:rotate-180"
               />
-              <span className={statusMeta.textClass}>{statusMeta.label}</span>
-            </span>
-
-            {api.status === 'unreachable' ? (
-              <button
-                type="button"
-                onClick={api.retry}
-                aria-label="Retry API connection"
-                className="focus-ring inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 border border-border px-3 py-1 font-mono text-[11px] text-text hover:border-accent hover:text-accent"
-              >
-                <ArrowsClockwise size={12} weight="regular" aria-hidden="true" />
-                <span>Retry</span>
-              </button>
-            ) : null}
-          </div>
-
-          {api.status === 'online' ? (
-            <p className="font-mono text-[11px] text-muted">
-              {api.models.length} detector{api.models.length === 1 ? '' : 's'} ready
-            </p>
+              <span>Retry connection</span>
+            </button>
           ) : null}
 
           {api.isStub ? (
@@ -247,33 +203,15 @@ export function Layout() {
             <List size={22} weight="regular" />
           </button>
 
-          {isResultsRoute ? (
-            <Link
-              to="/history"
-              aria-label="Back to History"
-              className="focus-ring inline-flex min-h-[44px] shrink-0 items-center gap-2 border border-border bg-surface px-3 py-2 font-heading text-xs font-semibold text-text hover:border-accent hover:text-accent"
-            >
-              <ArrowLeft size={16} weight="regular" aria-hidden="true" />
-              <span>Back to History</span>
-            </Link>
-          ) : (
-            <Link to="/" className="focus-ring flex items-center gap-2.5 min-w-0">
-              <ShieldCheck size={20} weight="duotone" className="shrink-0 text-accent" aria-hidden="true" />
-              <span className="truncate font-brand text-[11px] tracking-[0.06em] text-text uppercase">
-                Network Intrusion Detection
-              </span>
-            </Link>
-          )}
+          <Link to="/" className="focus-ring flex items-center gap-2.5 min-w-0">
+            <ShieldCheck size={20} weight="duotone" className="shrink-0 text-accent" aria-hidden="true" />
+            <span className="truncate font-brand text-[11px] tracking-[0.06em] text-text uppercase">
+              Network Intrusion Detection
+            </span>
+          </Link>
         </div>
 
-        <span
-          className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-muted"
-          role="status"
-          aria-live="polite"
-        >
-          <span aria-hidden="true" className={`h-2 w-2 ${statusMeta.dotClass}`} />
-          <span className="hidden sm:inline">{statusMeta.label}</span>
-        </span>
+        <EngineStatus status={api.status} modelCount={api.models.length} variant="compact" />
       </header>
 
       {/* Mobile Glass Drawer with Slide-in / Slide-out Transition */}
@@ -305,7 +243,9 @@ export function Layout() {
       {/* Main Content */}
       <div className="relative z-10 lg:pl-[280px]">
         <main className="w-full">
-          <Outlet context={api satisfies ApiContextState} />
+          <div key={location.pathname} className="page-enter">
+            <Outlet context={api satisfies ApiContextState} />
+          </div>
         </main>
       </div>
     </div>
