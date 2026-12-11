@@ -50,11 +50,11 @@ export function Modal({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+        className="modal-backdrop-in fixed inset-0 bg-black/65 backdrop-blur-xs"
       />
 
       {/* Panel */}
-      <div className="glass-strong relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col rounded-none border border-border-strong">
+      <div className="modal-panel-in glass-strong relative z-10 flex max-h-[90vh] w-full max-w-3xl flex-col rounded-none border border-border-strong">
         <div className="flex items-start justify-between gap-4 border-b border-border px-7 py-6 sm:px-8">
           <div>
             <h2 id={titleId} className="font-heading text-xl font-semibold text-text">

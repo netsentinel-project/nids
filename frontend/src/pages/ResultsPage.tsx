@@ -4,7 +4,6 @@ import {
   ArrowUp,
   CaretLeft,
   CaretRight,
-  Gauge,
   Plus,
   Rows,
   ShieldCheck,
@@ -13,7 +12,7 @@ import {
   Trophy,
   WarningCircle,
 } from '@phosphor-icons/react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Alert } from '../components/ui/Alert'
 import { AnimatedNumber } from '../components/ui/AnimatedNumber'
@@ -129,7 +128,7 @@ export function ResultsPage() {
       {/* First Element: Flush Edge-to-Edge Solid Verdict Banner + Compact Stats List */}
       <section
         aria-labelledby="result-heading"
-        className={`w-full ${
+        className={`verdict-sweep w-full ${
           hasAnomalies
             ? 'bg-solid-danger-bg text-solid-danger-fg'
             : 'bg-solid-success-bg text-solid-success-fg'
@@ -192,14 +191,6 @@ export function ResultsPage() {
             </li>
 
             <li className="inline-flex items-center gap-1.5">
-              <Gauge size={14} weight="regular" aria-hidden="true" />
-              <span className="opacity-85">Rate:</span>
-              <span className="font-semibold">
-                <AnimatedNumber value={winnerRatePct} decimals={1} suffix="%" />
-              </span>
-            </li>
-
-            <li className="inline-flex items-center gap-1.5">
               <Rows size={14} weight="regular" aria-hidden="true" />
               <span className="opacity-85">Flows:</span>
               <span className="font-semibold">
@@ -231,9 +222,14 @@ export function ResultsPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
               to="/history"
-              className="focus-ring inline-flex min-h-[44px] items-center gap-2 border border-border bg-surface px-3.5 py-2 font-heading text-sm font-medium text-muted transition-colors hover:border-border-strong hover:text-text"
+              className="focus-ring group inline-flex min-h-[44px] items-center gap-2 border border-border bg-surface px-3.5 py-2 font-heading text-sm font-medium text-muted transition-colors hover:border-border-strong hover:text-text"
             >
-              <ArrowLeft size={16} weight="regular" aria-hidden="true" />
+              <ArrowLeft
+                size={16}
+                weight="regular"
+                aria-hidden="true"
+                className="transition-transform duration-300 group-hover:-translate-x-1"
+              />
               <span>Back to History</span>
             </Link>
 
@@ -285,145 +281,153 @@ export function ResultsPage() {
 
           <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
             {/* Winner First & Larger */}
-            <TiltCard selected className="lg:col-span-3">
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between pr-6">
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <Badge variant="winner" icon={<Trophy size={13} weight="fill" />}>
-                      Best model
-                    </Badge>
-                    <span className="font-mono text-xs text-muted">
-                      {winnerModel.id} · prep {winnerModel.preprocessing}
-                    </span>
-                    {winnerModel.prAuc !== null ? (
-                      <span className="font-mono text-xs text-accent">
-                        PR-AUC {winnerModel.prAuc.toFixed(3)}
+            <div className="stagger lg:col-span-3" style={{ '--i': 0 } as CSSProperties}>
+              <TiltCard selected className="h-full">
+                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between pr-6">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <Badge variant="winner" icon={<Trophy size={13} weight="fill" />}>
+                        Best model
+                      </Badge>
+                      <span className="font-mono text-xs text-muted">
+                        {winnerModel.id} · prep {winnerModel.preprocessing}
                       </span>
-                    ) : null}
+                      {winnerModel.prAuc !== null ? (
+                        <span className="font-mono text-xs text-accent">
+                          PR-AUC {winnerModel.prAuc.toFixed(3)}
+                        </span>
+                      ) : null}
+                    </div>
+                    <h3 className="font-heading text-xl font-semibold text-text">
+                      {formatModelName(winnerModel.id, winnerModel.algorithm)}
+                    </h3>
+                    <p className="font-mono text-xs text-muted">
+                      Primary detector &amp; baseline reference for cross-model agreement
+                    </p>
                   </div>
-                  <h3 className="font-heading text-xl font-semibold text-text">
-                    {formatModelName(winnerModel.id, winnerModel.algorithm)}
-                  </h3>
-                  <p className="font-mono text-xs text-muted">
-                    Primary detector &amp; baseline reference for cross-model agreement
-                  </p>
+
+                  <div className="grid grid-cols-3 gap-6 sm:gap-10">
+                    <div>
+                      <span className="block font-mono text-[11px] uppercase text-muted">
+                        Flagged
+                      </span>
+                      <span className="mt-1 block text-2xl font-semibold text-text">
+                        <AnimatedNumber value={winnerFlagged} />
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[11px] uppercase text-muted">
+                        Rate
+                      </span>
+                      <span className="mt-1 block text-2xl font-semibold text-text">
+                        <AnimatedNumber value={winnerRatePct} decimals={1} suffix="%" />
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[11px] uppercase text-muted">
+                        Latency
+                      </span>
+                      <span className="mt-1 block tabular-mono text-2xl font-semibold text-accent">
+                        {winnerEstLatency !== null
+                          ? `${winnerEstLatency.toFixed(winnerEstLatency < 10 ? 1 : 0)} ms`
+                          : `${run.requestLatencyMs} ms`}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-6 sm:gap-10">
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase text-muted">
-                      Flagged
-                    </span>
-                    <span className="mt-1 block text-2xl font-semibold text-text">
-                      <AnimatedNumber value={winnerFlagged} />
-                    </span>
+                <div className="mt-6 space-y-1.5">
+                  <div className="flex justify-between font-mono text-[11px] text-muted">
+                    <span>Anomaly proportion</span>
+                    <span>{winnerRatePct.toFixed(1)}%</span>
                   </div>
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase text-muted">
-                      Rate
-                    </span>
-                    <span className="mt-1 block text-2xl font-semibold text-text">
-                      <AnimatedNumber value={winnerRatePct} decimals={1} suffix="%" />
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[11px] uppercase text-muted">
-                      Latency
-                    </span>
-                    <span className="mt-1 block tabular-mono text-2xl font-semibold text-accent">
-                      {winnerEstLatency !== null
-                        ? `${winnerEstLatency.toFixed(winnerEstLatency < 10 ? 1 : 0)} ms`
-                        : `${run.requestLatencyMs} ms`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 space-y-1.5">
-                <div className="flex justify-between font-mono text-[11px] text-muted">
-                  <span>Anomaly proportion</span>
-                  <span>{winnerRatePct.toFixed(1)}%</span>
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="h-2 w-full border border-border bg-surface-strong overflow-hidden"
-                >
                   <div
-                    className="h-full bg-anomaly"
-                    style={{ width: `${Math.min(100, Math.max(winnerRatePct > 0 ? 1.5 : 0, winnerRatePct))}%` }}
-                  />
+                    aria-hidden="true"
+                    className="h-2 w-full border border-border bg-surface-strong overflow-hidden"
+                  >
+                    <div
+                      className="bar-grow h-full bg-anomaly"
+                      style={{ width: `${Math.min(100, Math.max(winnerRatePct > 0 ? 1.5 : 0, winnerRatePct))}%` }}
+                    />
+                  </div>
                 </div>
-              </div>
-            </TiltCard>
+              </TiltCard>
+            </div>
 
             {/* Other Models (Compact Cards) */}
-            {otherModels.map((model) => {
+            {otherModels.map((model, index) => {
               const flagged = getFlaggedCount(model, sensitivity)
               const ratePct = run.validRows > 0 ? (flagged / run.validRows) * 100 : 0
               const agreement = getAgreementPct(model, sensitivity)
               const estMs = getEstimatedLatencyMs(model, run.validRows)
 
               return (
-                <TiltCard key={model.id} className={otherModels.length === 2 ? 'lg:col-span-1' : ''}>
-                  <div className="space-y-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="font-mono text-xs text-muted">{model.id}</span>
-                        <h3 className="mt-1 font-heading text-lg font-semibold text-text">
-                          {formatModelName(model.id, model.algorithm)}
-                        </h3>
+                <div
+                  key={model.id}
+                  className={`stagger ${otherModels.length === 2 ? 'lg:col-span-1' : ''}`}
+                  style={{ '--i': index + 1 } as CSSProperties}
+                >
+                  <TiltCard className="h-full">
+                    <div className="space-y-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="font-mono text-xs text-muted">{model.id}</span>
+                          <h3 className="mt-1 font-heading text-lg font-semibold text-text">
+                            {formatModelName(model.id, model.algorithm)}
+                          </h3>
+                        </div>
+                        <Badge variant="neutral">
+                          {agreement.toFixed(1)}% agree
+                        </Badge>
                       </div>
-                      <Badge variant="neutral">
-                        {agreement.toFixed(1)}% agree
-                      </Badge>
-                    </div>
 
-                    <div className="grid grid-cols-3 gap-4 border-t border-border pt-4">
-                      <div>
-                        <span className="block font-mono text-[11px] uppercase text-muted">
-                          Flagged
-                        </span>
-                        <span className="mt-1 block text-lg font-semibold text-text">
-                          <AnimatedNumber value={flagged} />
-                        </span>
+                      <div className="grid grid-cols-3 gap-4 border-t border-border pt-4">
+                        <div>
+                          <span className="block font-mono text-[11px] uppercase text-muted">
+                            Flagged
+                          </span>
+                          <span className="mt-1 block text-lg font-semibold text-text">
+                            <AnimatedNumber value={flagged} />
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block font-mono text-[11px] uppercase text-muted">
+                            Rate
+                          </span>
+                          <span className="mt-1 block tabular-mono text-lg font-semibold text-text">
+                            {ratePct.toFixed(1)}%
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block font-mono text-[11px] uppercase text-muted">
+                            Latency
+                          </span>
+                          <span className="mt-1 block tabular-mono text-lg font-semibold text-text">
+                            {estMs !== null ? `${estMs.toFixed(estMs < 10 ? 1 : 0)} ms` : '—'}
+                          </span>
+                        </div>
                       </div>
-                      <div>
-                        <span className="block font-mono text-[11px] uppercase text-muted">
-                          Rate
-                        </span>
-                        <span className="mt-1 block tabular-mono text-lg font-semibold text-text">
-                          {ratePct.toFixed(1)}%
-                        </span>
-                      </div>
-                      <div>
-                        <span className="block font-mono text-[11px] uppercase text-muted">
-                          Latency
-                        </span>
-                        <span className="mt-1 block tabular-mono text-lg font-semibold text-text">
-                          {estMs !== null ? `${estMs.toFixed(estMs < 10 ? 1 : 0)} ms` : '—'}
-                        </span>
-                      </div>
-                    </div>
 
-                    <div className="space-y-1.5">
-                      <div
-                        aria-hidden="true"
-                        className="h-1.5 w-full border border-border bg-surface-strong overflow-hidden"
-                      >
+                      <div className="space-y-1.5">
                         <div
-                          className="h-full bg-anomaly"
-                          style={{
-                            width: `${Math.min(100, Math.max(ratePct > 0 ? 1.5 : 0, ratePct))}%`,
-                          }}
-                        />
-                      </div>
-                      <div className="flex justify-between font-mono text-[11px] text-muted">
-                        <span>Agreement with {winnerModel.id}</span>
-                        <span>{agreement.toFixed(1)}%</span>
+                          aria-hidden="true"
+                          className="h-1.5 w-full border border-border bg-surface-strong overflow-hidden"
+                        >
+                          <div
+                            className="bar-grow h-full bg-anomaly"
+                            style={{
+                              width: `${Math.min(100, Math.max(ratePct > 0 ? 1.5 : 0, ratePct))}%`,
+                            }}
+                          />
+                        </div>
+                        <div className="flex justify-between font-mono text-[11px] text-muted">
+                          <span>Agreement with {winnerModel.id}</span>
+                          <span>{agreement.toFixed(1)}%</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </TiltCard>
+                  </TiltCard>
+                </div>
               )
             })}
           </div>
@@ -526,8 +530,12 @@ export function ResultsPage() {
                       const winnerScore = flow.scores[winnerModel.id] ?? flow.winnerScore
 
                       return (
-                        <tr key={flow.csvRow} className="hover:bg-surface">
-                          <td className="px-5 py-3.5 tabular-mono text-xs text-muted">
+                        <tr key={flow.csvRow} className="transition-colors hover:bg-surface">
+                          <td
+                            className={`px-5 py-3.5 tabular-mono text-xs text-muted ${
+                              winnerFlag ? 'shadow-[inset_2px_0_0_var(--nids-anomaly)]' : ''
+                            }`}
+                          >
                             #{flow.csvRow}
                           </td>
                           <td className="px-5 py-3.5">
