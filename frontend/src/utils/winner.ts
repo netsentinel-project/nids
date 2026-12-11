@@ -71,6 +71,9 @@ export function formatModelName(id: string, algorithm?: string): string {
   if (alg === 'maha' || id.toLowerCase().startsWith('maha')) {
     return 'Mahalanobis Distance'
   }
+  if (alg === 'gmm' || id.toLowerCase().startsWith('gmm')) {
+    return 'Gaussian Mixture Model'
+  }
   if (alg === 'stub' || id.toLowerCase().startsWith('stub')) {
     return `Demo Detector (${id})`
   }
