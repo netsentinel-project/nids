@@ -1,0 +1,101 @@
+{
+  "seed": 42,
+  "n_features": 79,
+  "preprocessing": {
+    "fit_on": "benign train sample (n=200,000, seed=42)",
+    "n_raw_features": 82,
+    "dropped_zero_variance_features": [
+      "fwd_urg_flags",
+      "bwd_urg_flags",
+      "urg_flag_count"
+    ],
+    "n_log1p": 74,
+    "n_non_log1p": 5,
+    "non_log1p_features": [
+      "protocol",
+      "fwd_header_length",
+      "bwd_header_length",
+      "icmp_code",
+      "icmp_type"
+    ],
+    "log1p_selection_rule": "train min >= 0 and |skew| > config.SKEW_THRESHOLD (1.0), computed on benign train"
+  },
+  "skewness": {
+    "variant": "absolute skewness on benign train sample after each transform",
+    "abs_gt_2": {
+      "p0": 72,
+      "p1": 21
+    },
+    "median_abs": {
+      "p0": 9.25666618347168,
+      "p1": 1.2020443677902222
+    }
+  },
+  "correlation": {
+    "variant": "p1",
+    "n_pairs": 3081,
+    "abs_r_gt_0_9": 133,
+    "abs_r_gt_0_95": 66
+  },
+  "covariance_condition_number": {
+    "variant": "p1",
+    "sample": null,
+    "sample_rank": 76,
+    "sample_min_eigenvalue": -2.183346079741226e-16,
+    "sample_note": "infinite: sample covariance is singular (numerical rank 76/79; min eigenvalue -2.183e-16)",
+    "ledoit_wolf": 93522.35123361523,
+    "ledoit_wolf_shrinkage": 0.0003715515049221508
+  },
+  "pca": {
+    "fit_on": "p1 benign train sample",
+    "n_components": 2,
+    "explained_variance_ratio": [
+      0.4400113821029663,
+      0.15728658437728882
+    ],
+    "cumulative_explained_variance": 0.5972979664802551
+  },
+  "sample_sizes": {
+    "benign_train_total": 949536,
+    "benign_train_used": 200000,
+    "benign_test_total": 316513,
+    "benign_test_used_in_pca": 100000,
+    "test_total": 821944,
+    "attack_test_total": 505431,
+    "attack_sampled_total": 18627,
+    "attack_available_per_family": {
+      "Botnet": 736,
+      "DDoS": 95144,
+      "DoS GoldenEye": 7567,
+      "DoS Hulk": 158468,
+      "DoS Slowhttptest": 1740,
+      "DoS Slowloris": 3859,
+      "FTP-Patator": 3972,
+      "Heartbleed": 11,
+      "Infiltration": 36,
+      "Infiltration - Portscan": 71767,
+      "Portscan": 159066,
+      "SSH-Patator": 2961,
+      "Web Attack - Brute Force": 73,
+      "Web Attack - SQL Injection": 13,
+      "Web Attack - XSS": 18
+    },
+    "attack_sampled_per_family": {
+      "Botnet": 736,
+      "DDoS": 2000,
+      "DoS GoldenEye": 2000,
+      "DoS Hulk": 2000,
+      "DoS Slowhttptest": 1740,
+      "DoS Slowloris": 2000,
+      "FTP-Patator": 2000,
+      "Heartbleed": 11,
+      "Infiltration": 36,
+      "Infiltration - Portscan": 2000,
+      "Portscan": 2000,
+      "SSH-Patator": 2000,
+      "Web Attack - Brute Force": 73,
+      "Web Attack - SQL Injection": 13,
+      "Web Attack - XSS": 18
+    }
+  }
+}
